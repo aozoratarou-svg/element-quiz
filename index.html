@@ -197,8 +197,9 @@ body::before {
 .el-cell .el-name { font-size: 6px; color: rgba(255,255,255,0.5); line-height: 1; margin-top: 1px; }
 
 .el-cell.unlocked { opacity: 1; }
-.el-cell.locked { opacity: 0.2; }
-.el-cell.locked .el-sym { color: var(--sub) !important; }
+.el-cell.locked { opacity: 0.55; filter: saturate(0.3); }
+.el-cell.locked .el-num { color: rgba(255,255,255,0.35); }
+.el-cell.locked .el-name { color: rgba(255,255,255,0.35); }
 
 .el-cell.mastered { box-shadow: 0 0 8px currentColor; }
 
@@ -348,52 +349,62 @@ body::before {
 }
 .outline-btn:active { transform: scale(.97); }
 
-/* ===== ELEMENT DETAIL MODAL ===== */
-.modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100;
-  display: none; align-items: flex-end; justify-content: center;
-  backdrop-filter: blur(4px);
+/* ===== ELEMENT STATUS BAR (bottom, replaces modal) ===== */
+.status-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(9,13,25,0.97);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  transform: translateY(100%);
+  transition: transform .28s cubic-bezier(.4,0,.2,1);
+  max-height: 52vh;
+  overflow-y: auto;
 }
-.modal-overlay.open { display: flex; }
-.modal-sheet {
-  background: var(--card); border-radius: 24px 24px 0 0; border-top: 1px solid var(--border);
-  width: 100%; max-width: 500px; padding: 20px; max-height: 85vh; overflow-y: auto;
-  animation: slide-up .3s cubic-bezier(.34,1.56,.64,1);
+.status-bar.open { transform: translateY(0); }
+.status-bar-inner { padding: 14px 16px 20px; max-width: 600px; margin: 0 auto; }
+
+/* dim overlay (no blur, just darkens table beneath) */
+.status-dim {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 99;
+  display: none; pointer-events: auto;
 }
-@keyframes slide-up { from{transform:translateY(100%)} to{transform:translateY(0)} }
-.modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
-.modal-el-header {
-  display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+.status-dim.open { display: block; }
+
+.sb-handle { width: 36px; height: 3px; background: var(--border); border-radius: 2px; margin: 0 auto 14px; }
+
+.sb-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
 }
-.modal-el-card {
-  width: 80px; height: 80px; border-radius: 14px; display: flex; flex-direction: column;
+.sb-el-card {
+  width: 68px; height: 68px; border-radius: 12px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px; border: 2px solid var(--border); flex-shrink: 0;
 }
-.modal-el-card .mec-num { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.4); }
-.modal-el-card .mec-sym { font-family: var(--mono); font-size: 28px; font-weight: 700; line-height: 1; }
-.modal-el-card .mec-name { font-size: 9px; }
-.modal-el-info h2 { font-family: var(--mono); font-size: 18px; font-weight: 700; }
-.modal-el-info .mei-sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
+.sb-el-card .sc-num { font-family: var(--mono); font-size: 9px; color: rgba(255,255,255,0.4); }
+.sb-el-card .sc-sym { font-family: var(--mono); font-size: 24px; font-weight: 700; line-height: 1; }
+.sb-el-card .sc-name { font-size: 8px; color: rgba(255,255,255,0.6); }
+.sb-el-info h2 { font-size: 16px; font-weight: 900; }
+.sb-el-info .sei-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
+.sb-el-info .sei-status { font-size: 10px; color: var(--sub); margin-top: 4px; }
 
-.modal-data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-.data-cell { background: var(--card2); border-radius: 10px; padding: 10px; }
-.data-cell .dc-val { font-family: var(--mono); font-size: 16px; font-weight: 700; }
-.data-cell .dc-label { font-size: 10px; color: var(--sub); margin-top: 2px; text-transform: uppercase; letter-spacing: .06em; }
+.sb-data-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-bottom: 10px; }
+.sb-data-cell { background: var(--card2); border-radius: 8px; padding: 8px 6px; text-align: center; }
+.sb-data-cell .sdc-val { font-family: var(--mono); font-size: 14px; font-weight: 700; }
+.sb-data-cell .sdc-label { font-size: 8px; color: var(--sub); margin-top: 2px; letter-spacing: .04em; }
 
 /* electron config visual */
-.electron-config { background: var(--card2); border-radius: 12px; padding: 12px; margin-bottom: 16px; }
-.ec-title { font-size: 11px; color: var(--sub); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
-.ec-shells { display: flex; gap: 6px; flex-wrap: wrap; }
-.ec-shell { background: var(--card); border-radius: 8px; padding: 6px 10px; text-align: center; border: 1px solid var(--border); }
-.ec-shell-n { font-size: 10px; color: var(--sub); }
-.ec-shell-e { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--transition); }
+.sb-ec { background: var(--card2); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+.sb-ec-title { font-size: 10px; color: var(--sub); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.sb-ec-shells { display: flex; gap: 5px; flex-wrap: wrap; }
+.sb-ec-shell { background: var(--card); border-radius: 6px; padding: 4px 8px; text-align: center; border: 1px solid var(--border); }
+.sb-ec-shell-n { font-size: 8px; color: var(--sub); }
+.sb-ec-shell-e { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--transition); }
 
-.modal-close {
-  width: 100%; background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
-  padding: 13px; font-size: 14px; font-weight: 700; font-family: var(--sans); color: var(--sub);
-  cursor: pointer; transition: all .2s; margin-top: 4px;
+.sb-close {
+  width: 100%; background: transparent; border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px; font-size: 12px; font-weight: 700; font-family: var(--sans); color: var(--sub);
+  cursor: pointer; transition: all .2s;
 }
-.modal-close:active { transform: scale(.98); }
+.sb-close:active { opacity: .7; }
 
 /* repair banner */
 .repair-wrap { }
@@ -579,12 +590,15 @@ body::before {
   </div>
 </div>
 
-<!-- ELEMENT DETAIL MODAL -->
-<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
-  <div class="modal-sheet" id="modal-sheet">
-    <div class="modal-handle"></div>
-    <div id="modal-content"></div>
-    <button class="modal-close" onclick="closeModal()">閉じる</button>
+<!-- STATUS DIM -->
+<div class="status-dim" id="status-dim" onclick="closeStatusBar()"></div>
+
+<!-- ELEMENT STATUS BAR -->
+<div class="status-bar" id="status-bar">
+  <div class="status-bar-inner">
+    <div class="sb-handle"></div>
+    <div id="status-bar-content"></div>
+    <button class="sb-close" onclick="closeStatusBar()">✕ 閉じる</button>
   </div>
 </div>
 
@@ -906,57 +920,59 @@ function openElementModal(num) {
   const isMastered = masteredSet.has(el[0]);
 
   const shellsHtml = el[7].map((n,i)=>
-    n>0 ? `<div class="ec-shell"><div class="ec-shell-n">${SHELL_LABELS[i]}</div><div class="ec-shell-e">${n}</div></div>` : ''
+    n>0 ? `<div class="sb-ec-shell"><div class="sb-ec-shell-n">${SHELL_LABELS[i]}</div><div class="sb-ec-shell-e">${n}</div></div>` : ''
   ).join('');
 
-  document.getElementById('modal-content').innerHTML = `
-    <div class="modal-el-header">
-      <div class="modal-el-card cat-${el[4]}">
-        <span class="mec-num">${el[0]}</span>
-        <span class="mec-sym" style="color:${catColor}">${el[1]}</span>
-        <span class="mec-name">${el[2]}</span>
+  document.getElementById('status-bar-content').innerHTML = `
+    <div class="sb-header">
+      <div class="sb-el-card cat-${el[4]}">
+        <span class="sc-num">${el[0]}</span>
+        <span class="sc-sym" style="color:${catColor}">${el[1]}</span>
+        <span class="sc-name">${el[2]}</span>
       </div>
-      <div class="modal-el-info">
+      <div class="sb-el-info">
         <h2 style="color:${catColor}">${el[2]}</h2>
-        <div class="mei-sub">${el[1]} · ${CAT_NAMES[el[4]]} · ${stateIcon}${el[5]==='solid'?'固体':el[5]==='liquid'?'液体':'気体'}</div>
-        <div style="margin-top:6px;font-size:11px;color:var(--sub)">${isUnlocked?'✅ 習得済み':'🔒 未習得'} ${isMastered?'⭐ マスター':''}</div>
+        <div class="sei-sub">${el[1]} · ${CAT_NAMES[el[4]]} · ${stateIcon}${el[5]==='solid'?'固体':el[5]==='liquid'?'液体':'気体'}</div>
+        <div class="sei-status">${isUnlocked?'✅ 習得済み':'🔒 未習得'}${isMastered?' ⭐ マスター':''}</div>
       </div>
     </div>
-    <div class="modal-data-grid">
-      <div class="data-cell">
-        <div class="dc-val" style="color:${catColor}">${el[0]}</div>
-        <div class="dc-label">原子番号 (陽子数)</div>
+    <div class="sb-data-grid">
+      <div class="sb-data-cell">
+        <div class="sdc-val" style="color:${catColor}">${el[0]}</div>
+        <div class="sdc-label">原子番号</div>
       </div>
-      <div class="data-cell">
-        <div class="dc-val" style="color:var(--transition)">${el[0]}</div>
-        <div class="dc-label">電子数</div>
+      <div class="sb-data-cell">
+        <div class="sdc-val" style="color:var(--transition)">${el[0]}</div>
+        <div class="sdc-label">電子数</div>
       </div>
-      <div class="data-cell">
-        <div class="dc-val">${el[3]}</div>
-        <div class="dc-label">原子量 (u)</div>
+      <div class="sb-data-cell">
+        <div class="sdc-val">${el[3]}</div>
+        <div class="sdc-label">原子量</div>
       </div>
-      <div class="data-cell">
-        <div class="dc-val" style="color:${el[5]==='gas'?'var(--gas)':el[5]==='liquid'?'var(--liquid)':'var(--solid)'}">${stateIcon}</div>
-        <div class="dc-label">常温での状態</div>
+      <div class="sb-data-cell">
+        <div class="sdc-val" style="color:var(--sub)">${Math.round(el[3])-el[0]}</div>
+        <div class="sdc-label">中性子数</div>
       </div>
     </div>
-    <div class="electron-config">
-      <div class="ec-title">⚡ 電子配置 (電子殻)</div>
-      <div class="ec-shells">${shellsHtml}</div>
+    <div class="sb-ec">
+      <div class="sb-ec-title">⚡ 電子配置</div>
+      <div class="sb-ec-shells">${shellsHtml}</div>
     </div>
-    <div style="font-size:11px;color:var(--sub);background:var(--card2);border-radius:10px;padding:10px;margin-bottom:12px">
-      <strong style="color:var(--text)">金属分類:</strong> ${el[6]==='metal'?'⚙️ 金属':el[6]==='nonmetal'?'🌿 非金属':'🔮 半金属'} &nbsp;|&nbsp;
-      <strong style="color:var(--text)">中性子数:</strong> ≈ ${Math.round(el[3])-el[0]}
+    <div style="font-size:10px;color:var(--sub)">
+      ${el[6]==='metal'?'⚙️ 金属':el[6]==='nonmetal'?'🌿 非金属':'🔮 半金属'} &nbsp;·&nbsp; 陽子数 = ${el[0]}
     </div>
   `;
-  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('status-bar').classList.add('open');
+  document.getElementById('status-dim').classList.add('open');
 }
 
-function closeModal(e) {
-  if(!e || e.target === document.getElementById('modal-overlay')) {
-    document.getElementById('modal-overlay').classList.remove('open');
-  }
+function closeStatusBar() {
+  document.getElementById('status-bar').classList.remove('open');
+  document.getElementById('status-dim').classList.remove('open');
 }
+
+// keep old name for compatibility
+function closeModal(e) { closeStatusBar(); }
 
 // ===================================================================
 // QUIZ
@@ -977,10 +993,10 @@ function getCatColor(cat) {
 function buildElCardBig(el) {
   const catColor = getCatColor(el[4]);
   const catClass = 'cat-' + el[4];
+  // ecb-name は表示しない（名前を当てるクイズのネタバレ防止）
   return `<div class="el-card-big ${catClass}">
     <span class="ecb-num">${el[0]}</span>
     <span class="ecb-sym" style="color:${catColor}">${el[1]}</span>
-    <span class="ecb-name">${el[2]}</span>
     <span class="ecb-mass">${el[3]}</span>
   </div>
   <div class="el-info-strip">
@@ -1040,7 +1056,7 @@ function showQuestion() {
     displayHtml = `<div class="el-card-big cat-${el[4]}">
       <span class="ecb-num">?</span>
       <span class="ecb-sym" style="color:${catColor}">${el[1]}</span>
-      <span class="ecb-name">${el[2]}</span>
+      <span class="ecb-mass">${el[3]}</span>
     </div>`;
     questionText = 'この元素の原子番号は？';
   }
